@@ -1,0 +1,451 @@
+---
+title: "Lecture8_Alternate"
+subtitle: "ETC1000"
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+## About
+
+This week we will use the unit workflow to try and solve a problem for a fictious client. See the information in the **background** box below:
+
+<center>![](workflow.png)</center>
+
+::: {.callout-note}
+
+### Background
+
+"MinhCorp" has been approached by a client in the jewellery industry who is looking to better understand the factors that influence diamond pricing. The client has provided us with a dataset containing information on 200 diamonds, including their price, size (carat), physical dimensions, and quality characteristics such as cut, colour, and clarity. They are seeking insights that will help them price their inventory more effectively and understand which features add the most value.
+
+Our task as analysts is to work through this problem using a structured, data-driven approach. We begin by clearly defining the objective: to identify the key drivers of diamond price and build a model that can be used to predict price based on observable characteristics. We then explore the dataset using descriptive statistics and visualisations to understand the distribution of variables and identify initial relationships, particularly between price and carat.
+
+:::
+
+## Tasks
+
+### 0. Install the `tidyverse`
+
+The `tidyverse` is a collection of R packages designed for different tasks, for example:
+
+-   data manipulation (`dplyr`)
+-   visualisation (`ggplot2`)
+-   data tidying (`tidyr`)
+
+This is similar to how `Microsoft Office` contains different applications for doing different things:
+
+-   Writing documents (`Word`)
+-   Working with spreadsheets (`Excel`)
+-   Creating slide decks (`PowerPoint`)
+
+To install the tidyverse, use the `install.packages()` function. You only need to run this once on your computer. After installing, load the package using `library()`.
+
+```{webr}
+install.packages("tidyverse")
+```
+
+```{webr}
+library(tidyverse)
+```
+
+### 1. Load the data and inspect its structure
+
+Load the `diamonds.rds` dataset (call it `diamonds`) and inspect the variables in the dataset.
+
+```{webr}
+
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+diamonds <- readRDS('diamonds.rds')
+str(diamonds)
+```
+:::
+
+### 1b. Releveling factors
+
+By default, most programs arrange factors in alphabetical order. For example, if we look at the levels within the `cut` variable:
+
+```{webr}
+table(diamonds$cut)
+```
+
+If we wanted these in a meaningful order, we can use the `fct_relevel()` function. Let's relevel cut such in this order:
+
+- `cut`: "Fair", "Good", "Very Good", "Premium", "Ideal"
+
+Then, save the data as `diamonds2`.
+
+```{webr}
+
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+diamonds2 <- 
+  diamonds |> 
+  mutate(cut = 
+           fct_relevel(
+             cut, "Fair", "Good", "Very Good", "Premium", "Ideal"))
+
+str(diamonds2)
+```
+:::
+
+### 1b. Mutating variables
+
+Let's have a look at the categories in the `clarity` variable:
+
+```{webr}
+table(diamonds2$clarity)
+```
+
+Suppose the client says that this is too many categories for too few diamonds (we only have a sample of 200). They would like us to reduce this down to three categories such that:
+
+- Level 1: ('I1', 'SI2', 'SI1')
+- Level 2: ('VS2', 'VS1')
+- Level 3: ('VVS2', 'VVS1', 'IF')
+
+Use the `mutate` and `case_when` functions to make this change. Then save the data as `diamonds3`.
+
+```{webr}
+
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+diamonds3 <- 
+  diamonds2 |> 
+  mutate(clarity = case_when(
+    clarity %in% c('I1', 'SI2', 'SI1') ~ "Level 1",
+    clarity %in% c('VS2', 'VS1') ~ "Level 2",
+    clarity %in% c('VVS2', 'VVS1', 'IF') ~ "Level 3"
+  ))
+
+
+str(diamonds3)
+```
+:::
+
+### 2. Descriptive statistics for price
+
+Produce descriptive statistics for `price`, including the mean (`mean()`), median (`median()`), standard deviation (`sd()`), minimum (`min()`), and maximum (`max()`).
+
+```{webr}
+
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+diamonds3 |> 
+  summarise(
+    mean(price),
+    median(price),
+    sd(price),
+    min(price),
+    max(price)
+  )
+```
+:::
+
+### 3. Explore the distribution of price
+
+Create a histogram of diamond prices and comment on the shape of the distribution.
+
+```{webr}
+
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+ggplot(diamonds3, aes(x = price)) +
+  geom_histogram()
+```
+:::
+
+### 4. Examine a key explanatory variable
+
+When valuing diamonds, one of the most widely recognised frameworks is the 4Cs: `carat`, `cut`, `colour`, and `clarity`. These four characteristics are used across the jewellery industry to assess the quality and value of a diamond. 
+
+- Carat refers to the weight (and therefore size) of the diamond, with larger diamonds typically being more valuable. 
+- Cut describes how well the diamond has been shaped and polished, affecting how it reflects light and its overall brilliance. 
+- Colour measures how colourless the diamond is, with clearer stones generally being more desirable. 
+- Clarity refers to the presence of internal or external imperfections, known as inclusions and blemishes. 
+
+Together, these attributes play a key role in determining price, but their effects are not always straightforward.
+
+Let's explore the relationship (descriptively for now) between each of these `Cs` and `price.
+
+Create a descriptive table that summarises the mean `price` when you factor in the different `cut` of the diamond. Then create a boxplot to visualise this relationship.
+
+```{webr}
+#| caption: "Table"
+```
+
+```{webr}
+#| caption: "Boxplot"
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+#| caption: "Table"
+diamonds3 |> 
+  group_by(cut) |> 
+  summarise(mean(price))
+```
+
+```{webr}
+#| caption: "Boxplot"
+ggplot(diamonds3, aes(x = cut, y = price)) + geom_boxplot()
+```
+
+:::
+
+Repeat the above for `colour`
+
+```{webr}
+#| caption: "Table"
+```
+
+```{webr}
+#| caption: "Boxplot"
+```
+
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+#| caption: "Table"
+diamonds3 |> 
+  group_by(color) |> 
+  summarise(mean(price))
+```
+
+```{webr}
+#| caption: "Boxplot"
+ggplot(diamonds3, aes(x = color, y = price)) + geom_boxplot()
+```
+
+:::
+
+And for `clarity`. 
+
+```{webr}
+#| caption: "Table"
+```
+
+```{webr}
+#| caption: "Boxplot"
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+#| caption: "Table"
+diamonds3 |> 
+  group_by(clarity) |> 
+  summarise(mean(price))
+```
+
+```{webr}
+#| caption: "Boxplot"
+diamonds3 |> 
+  ggplot(aes(x = clarity, y = price)) +
+  geom_boxplot()
+```
+
+:::
+
+For `carat`, which is a numeric variable, obtain the correlation coefficient and plot a scatterplot instead.
+
+
+```{webr}
+#| caption: "Correlation"
+```
+
+```{webr}
+#| caption: "Scatterplot"
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+#| caption: "Table"
+diamonds3 |> 
+  summarise(cor(carat, price))
+```
+
+```{webr}
+#| caption: "Boxplot"
+diamonds3 |> 
+  ggplot(aes(x = carat, y = price)) +
+  geom_point()
+```
+
+:::
+
+
+### 6. Fit simple linear regression models
+
+Fit a simple linear regression model with price as the outcome and each of the Cs (carat, cut, color and clarity) as a single predictor. For the categorical predictors (cut, color and clarity) we will use the default level as the reference category.
+
+```{webr}
+#| caption: "carat"
+```
+
+```{webr}
+#| caption: "cut"
+```
+
+```{webr}
+#| caption: "color"
+```
+
+```{webr}
+#| caption: "clarity"
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+m1 <- lm(price ~ carat, diamonds3)
+m2 <- lm(price ~ cut, diamonds3)
+m3 <- lm(price ~ color, diamonds3)
+m4 <- lm(price ~ clarity, diamonds3)
+```
+
+:::
+
+Then use the summary function to inspect the output for each model:
+
+```{webr}
+#| caption: "carat"
+```
+
+```{webr}
+#| caption: "cut"
+```
+
+```{webr}
+#| caption: "color"
+```
+
+```{webr}
+#| caption: "clarity"
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+summary(m1)
+```
+
+```{webr}
+summary(m2)
+```
+
+```{webr}
+summary(m3)
+```
+
+```{webr}
+summary(m4)
+```
+
+:::
+
+### 7. Fit multiple regression
+
+let's now fit 4 multiple regression models, each with two predictors, then inspect the summary of each model
+
+```{webr}
+#| caption: "carat and cut"
+```
+
+```{webr}
+#| caption: "carat and color"
+```
+
+```{webr}
+#| caption: "color and cut"
+```
+
+```{webr}
+#| caption: "clarity and cut"
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+m4 <- lm(price ~ carat + cut, diamonds3)
+m5 <- lm(price ~ carat + color, diamonds3)
+m6 <- lm(price ~ color + cut, diamonds3)
+m7 <- lm(price ~ clarity + cut, diamonds3)
+
+summary(m4)
+summary(m5)
+summary(m6)
+summary(m7)
+```
+
+:::
+
+### 8. Compare the model
+
+Whilst being able to measure all 4Cs would be great, this is really time consuming. The client asked
+
+> "which 2Cs would be the best at predicting price?"
+
+
+Create a data frame that compares the adjusted r squared for each of the multiple regression models listed above.
+
+```{webr}
+
+```
+
+::: {.callout-important collapse="true"}
+#### Check Answer
+
+```{webr}
+data.frame(
+  model = 4:7,
+  adj.r.squared = c(
+    summary(m4)$adj.r.squared,
+    summary(m5)$adj.r.squared,
+    summary(m6)$adj.r.squared,
+    summary(m7)$adj.r.squared
+    )
+  )
+```
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+

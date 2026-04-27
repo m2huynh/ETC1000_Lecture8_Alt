@@ -1,0 +1,14 @@
+project:
+  type: default
+  output-dir: docs
+
+title: "Lecture8_Alternate"
+format:
+  live-html:
+    theme: flatly
+    toc: true
+  
+
+engine: knitr
+resources:
+  - "diamonds.rds"
